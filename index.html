@@ -1,0 +1,1397 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>100 к 1</title>
+  <style>
+    :root {
+      --bg: #0b0b0b;
+      --bg2: #121212;
+      --line: #21452f;
+      --text: #d8f6de;
+      --muted: #8cb99a;
+      --accent: #39d36f;
+      --accent-soft: rgba(57, 211, 111, 0.18);
+      --warn: #f0d06a;
+      --danger: #ff7e7e;
+      --radius: 12px;
+      --glow: 0 0 12px rgba(57, 211, 111, 0.25);
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at 14% 10%, #141414, #0b0b0b 45%);
+      color: var(--text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      line-height: 1.35;
+    }
+
+    .app {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .topbar, .screen {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(18, 18, 18, 0.94);
+      box-shadow: var(--glow);
+    }
+
+    .topbar {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: center;
+      padding: 12px;
+      margin-bottom: 14px;
+      position: relative;
+    }
+
+    .title {
+      margin: 0;
+      color: var(--accent);
+      letter-spacing: 0.05em;
+      font-size: 22px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: flex-end;
+    }
+    .auth-box {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 6px;
+      background: #0f0f0f;
+    }
+    .auth-box input {
+      width: 150px;
+      padding: 7px 9px;
+    }
+    .auth-status {
+      color: var(--muted);
+      font-size: 12px;
+      min-width: 140px;
+    }
+
+    .screen { padding: 16px; }
+    .muted { color: var(--muted); }
+
+    button, input {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #111;
+      color: var(--text);
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      padding: 9px 12px;
+      transition: 0.15s ease;
+    }
+
+    button:hover:not(:disabled) {
+      border-color: var(--accent);
+      box-shadow: var(--glow);
+    }
+
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-danger { border-color: #5a1f1f; color: #ffb1b1; }
+
+    .toggle {
+      display: inline-flex;
+      gap: 6px;
+      align-items: center;
+      user-select: none;
+      padding: 0 4px;
+    }
+    .toggle input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent);
+    }
+
+    .register {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    input[type="text"] { width: 100%; padding: 10px 12px; }
+    .error { color: #ffb9b9; min-height: 20px; margin-bottom: 8px; }
+
+    .players-list {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #0f0f0f;
+      max-height: 260px;
+      overflow: auto;
+      margin-bottom: 12px;
+      padding: 10px;
+    }
+    .player-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      padding: 7px 4px;
+      border-bottom: 1px dashed #1a3022;
+    }
+    .player-row:last-child { border-bottom: 0; }
+
+    .game-grid {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr;
+      gap: 12px;
+    }
+    .panel {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #0f0f0f;
+      padding: 12px;
+    }
+
+    .progress {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      color: var(--muted);
+      margin-bottom: 10px;
+      font-size: 12px;
+    }
+
+    .question {
+      margin: 0 0 12px;
+      font-size: 26px;
+      line-height: 1.2;
+    }
+    .answers { display: grid; gap: 8px; }
+    .answer {
+      border: 1px solid #1f3e2a;
+      border-radius: 10px;
+      padding: 10px;
+      background: #0d0d0d;
+      display: grid;
+      grid-template-columns: 36px 1fr auto;
+      gap: 8px;
+      align-items: center;
+      transition: box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+    .answer:hover {
+      border-color: var(--accent);
+      box-shadow: var(--glow);
+    }
+    .answer.is-marked {
+      border-color: var(--accent);
+      box-shadow: inset 0 0 0 1px rgba(57, 211, 111, 0.28), var(--glow);
+    }
+    .anum {
+      color: var(--accent);
+      text-align: center;
+      font-weight: 700;
+    }
+    .apoints {
+      color: #111;
+      font-weight: 800;
+      min-width: 66px;
+      text-align: right;
+      border: 1px solid #4a3d1c;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #f5de87, #eabf4f);
+      padding: 4px 8px;
+      text-shadow: none;
+    }
+
+    .players {
+      overflow: auto;
+    }
+
+    .marks-head, .marks-row {
+      display: grid;
+      grid-template-columns: minmax(130px, 1fr) repeat(7, 1fr) 90px;
+      gap: 6px;
+      align-items: center;
+      min-width: 560px;
+    }
+    .marks-head {
+      color: var(--muted);
+      margin-bottom: 8px;
+      font-size: 13px;
+    }
+    .marks-row {
+      margin-bottom: 6px;
+      padding: 4px 0;
+    }
+    .marks-row.active {
+      background: rgba(57, 211, 111, 0.07);
+      border-radius: 8px;
+      padding: 6px 4px;
+    }
+
+    .mark-btn {
+      border: 1px solid #244631;
+      border-radius: 8px;
+      background: #101010;
+      color: var(--muted);
+      height: 32px;
+      padding: 0;
+      font-weight: 700;
+    }
+    .mark-btn.active {
+      color: #04120a;
+      border-color: var(--accent);
+      background: linear-gradient(180deg, #51e284, #37c767);
+      box-shadow: 0 0 0 1px rgba(0,0,0,0.3) inset, var(--glow);
+    }
+
+    .score {
+      text-align: right;
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .footer {
+      margin-top: 12px;
+      display: flex;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .next-btn {
+      min-width: 250px;
+      min-height: 44px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      border-width: 2px;
+    }
+    .results {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+    }
+    .results th, .results td {
+      border-bottom: 1px solid #1c3224;
+      padding: 10px 8px;
+      text-align: left;
+    }
+    .results th:last-child, .results td:last-child { text-align: right; }
+    .winner {
+      background: var(--accent-soft);
+      box-shadow: inset 0 0 0 1px rgba(57, 211, 111, 0.22);
+    }
+
+    @media (max-width: 920px) {
+      .topbar { grid-template-columns: 1fr; }
+      .toolbar { justify-content: flex-start; }
+      .game-grid { grid-template-columns: 1fr; }
+      .question { font-size: 22px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div>
+        <h1 class="title" id="title"></h1>
+      </div>
+      <div class="toolbar">
+        <div class="auth-box">
+          <span id="authStatus" class="auth-status">Guest</span>
+          <input id="authEmail" type="email" placeholder="email" />
+          <input id="authPassword" type="password" placeholder="password" />
+          <button id="authRegisterBtn" type="button">Register</button>
+          <button id="authLoginBtn" type="button">Login</button>
+          <button id="authLogoutBtn" type="button">Logout</button>
+        </div>
+        <label class="toggle">
+          <input id="soundToggle" type="checkbox" />
+          <span id="soundText"></span>
+        </label>
+        <button id="saveBtn"></button>
+        <button id="restoreBtn"></button>
+        <button id="clearSaveBtn" class="btn-danger"></button>
+      </div>
+    </header>
+    <main id="screen" class="screen"></main>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getAuth,
+      onAuthStateChanged,
+      createUserWithEmailAndPassword,
+      signInWithEmailAndPassword,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      addDoc,
+      query,
+      where,
+      orderBy,
+      limit,
+      getDocs,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCP8FocuALXiYTryfjkOpQg9sdbUH9Dcis",
+      authDomain: "kerri-1c485.firebaseapp.com",
+      projectId: "kerri-1c485",
+      storageBucket: "kerri-1c485.firebasestorage.app",
+      messagingSenderId: "414813651744",
+      appId: "1:414813651744:web:d2caeca99f0b926bd38d45",
+      measurementId: "G-VF2VC85P9G"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    window.firebaseBridge = {
+      register: (email, password) => createUserWithEmailAndPassword(auth, email, password),
+      login: (email, password) => signInWithEmailAndPassword(auth, email, password),
+      logout: () => signOut(auth),
+      onAuth: (cb) => onAuthStateChanged(auth, cb),
+      async saveResult(uid, payload) {
+        return addDoc(collection(db, "game_results"), {
+          uid,
+          ...payload,
+          createdAt: serverTimestamp()
+        });
+      },
+      async loadHistory(uid) {
+        const q = query(
+          collection(db, "game_results"),
+          where("uid", "==", uid),
+          orderBy("createdAt", "desc"),
+          limit(20)
+        );
+        const snap = await getDocs(q);
+        return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      }
+    };
+  </script>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const STORAGE_KEY = "100k1_save_v3";
+      const ROUNDS = 3;
+      const PER_ROUND = 5;
+      const TOTAL_QUESTIONS = ROUNDS * PER_ROUND;
+      const POINTS = [40, 60, 80, 100, 120, 160, 200];
+
+      const I18N = {
+        uk: {
+          appTitle: "100 к 1 // RETRO CRT",
+          soundOn: "Звук: Увімк",
+          soundOff: "Звук: Вимк",
+          save: "Зберегти",
+          restore: "Відновити",
+          clearSave: "Очистити збереження",
+          registerTitle: "Реєстрація гравців",
+          registerHint: "Додайте від 1 до 10 гравців. Імена мають бути унікальні.",
+          add: "Додати",
+          start: "Почати гру",
+          emptyList: "Список порожній.",
+          remove: "Видалити",
+          errEmpty: "Введіть непорожнє ім'я.",
+          errMax: "Максимум 10 гравців.",
+          errDup: "Ім'я вже є у списку.",
+          progress: "Раунд {r}/3 • Питання {q}/5",
+          mult: "Множник ×{m}",
+          player: "Гравець",
+          score: "Рахунок",
+          next: "Наступне питання",
+          final: "Фінальні результати",
+          place: "Місце",
+          playAgain: "Зіграти ще раз",
+          samePlayers: "Нова гра з тими самими гравцями"
+        },
+        ru: {
+          appTitle: "100 к 1 // RETRO CRT",
+          soundOn: "Звук: Вкл",
+          soundOff: "Звук: Выкл",
+          save: "Сохранить",
+          restore: "Восстановить",
+          clearSave: "Очистить сохранение",
+          registerTitle: "Регистрация игроков",
+          registerHint: "Добавьте от 1 до 10 игроков. Имена должны быть уникальными.",
+          add: "Добавить",
+          start: "Начать игру",
+          emptyList: "Список пуст.",
+          remove: "Удалить",
+          errEmpty: "Введите непустое имя.",
+          errMax: "Максимум 10 игроков.",
+          errDup: "Имя уже есть в списке.",
+          progress: "Раунд {r}/3 • Вопрос {q}/5",
+          mult: "Множитель ×{m}",
+          player: "Игрок",
+          score: "Счет",
+          next: "Следующий вопрос",
+          final: "Финальные результаты",
+          place: "Место",
+          playAgain: "Сыграть еще раз",
+          samePlayers: "Новая игра с теми же игроками"
+        },
+        en: {
+          appTitle: "100 to 1 // RETRO CRT",
+          soundOn: "Sound: On",
+          soundOff: "Sound: Off",
+          save: "Save",
+          restore: "Restore",
+          clearSave: "Clear Save",
+          registerTitle: "Player Registration",
+          registerHint: "Add from 1 to 10 players. Names must be unique.",
+          add: "Add",
+          start: "Start Game",
+          emptyList: "List is empty.",
+          remove: "Remove",
+          errEmpty: "Enter a non-empty name.",
+          errMax: "Maximum is 10 players.",
+          errDup: "Name already exists.",
+          progress: "Round {r}/3 • Question {q}/5",
+          mult: "Multiplier ×{m}",
+          player: "Player",
+          score: "Score",
+          next: "Next Question",
+          final: "Final Results",
+          place: "Place",
+          playAgain: "Play Again",
+          samePlayers: "New game with same players"
+        }
+      };
+
+      function detectLanguage() {
+        const lang = (navigator.languages && navigator.languages[0]) || navigator.language || "en";
+        const lower = String(lang).toLowerCase();
+        if (lower.startsWith("uk")) return "uk";
+        if (lower.startsWith("ru")) return "ru";
+        return "en";
+      }
+
+      const lang = detectLanguage();
+      const t = I18N[lang];
+
+      const TOPICS = [
+        {
+          topic: "ранковий збір перед роботою",
+          answers: [
+            "кава",
+            "ключі від дому",
+            "телефон",
+            "навушники",
+            "парасолька",
+            "замінний одяг",
+            "термос із матчою"
+          ]
+        },
+        {
+          topic: "офісний день",
+          answers: [
+            "коротка нарада",
+            "лист із правками",
+            "таблиця з дедлайнами",
+            "дзвінок без камери",
+            "екстрене «на вчора»",
+            "раптовий аудит",
+            "презентація для ради директорів"
+          ]
+        },
+        {
+          topic: "подорож потягом",
+          answers: [
+            "квиток",
+            "вода",
+            "перекус",
+            "пауербанк",
+            "плед",
+            "настільна гра",
+            "вінтажний плівковий фотоапарат"
+          ]
+        },
+        {
+          topic: "вечір із друзями",
+          answers: [
+            "піца",
+            "настільна гра",
+            "колонка",
+            "проєктор",
+            "костюмована тема",
+            "караоке-набір",
+            "машина диму"
+          ]
+        },
+        {
+          topic: "домашня кухня",
+          answers: [
+            "сіль",
+            "олія",
+            "макарони",
+            "заморожені овочі",
+            "гострий соус",
+            "трюфельна паста",
+            "шафран"
+          ]
+        },
+        {
+          topic: "смартфон у 2026 році",
+          answers: [
+            "чат",
+            "камера",
+            "карти",
+            "нотатки",
+            "сканер документів",
+            "локальний ШІ-помічник",
+            "додаток для керування дроном"
+          ]
+        },
+        {
+          topic: "побачення",
+          answers: [
+            "квіти",
+            "парфум",
+            "маленький подарунок",
+            "спільне фото",
+            "листівка від руки",
+            "квитки на концерт",
+            "прогулянка на повітряній кулі"
+          ]
+        },
+        {
+          topic: "міська рутина",
+          answers: [
+            "громадський транспорт",
+            "черга в кав'ярню",
+            "світлофор",
+            "дощ без попередження",
+            "ремонт дороги",
+            "нічний маркет",
+            "закритий rooftop-бар за запрошеннями"
+          ]
+        },
+        {
+          topic: "навчання онлайн",
+          answers: [
+            "конспект",
+            "посилання на лекцію",
+            "календар дедлайнів",
+            "відеозапис заняття",
+            "спільна дошка",
+            "лабораторний симулятор",
+            "VR-аудиторія"
+          ]
+        },
+        {
+          topic: "ігровий вечір",
+          answers: [
+            "контролер",
+            "гарнітура",
+            "енергетик",
+            "стрім на фоні",
+            "турнірна сітка",
+            "ретро-консоль",
+            "аркадний автомат"
+          ]
+        },
+        {
+          topic: "квартира після переїзду",
+          answers: [
+            "коробки",
+            "скотч",
+            "набір інструментів",
+            "драбина",
+            "органайзери",
+            "вакуумні пакети",
+            "дизайнерський стелаж на замовлення"
+          ]
+        },
+        {
+          topic: "несподіваний вихідний",
+          answers: [
+            "сон до обіду",
+            "прогулянка",
+            "серіал",
+            "домашня випічка",
+            "міні-подорож",
+            "квест-кімната",
+            "урок гончарства"
+          ]
+        },
+        {
+          topic: "нічне місто після дощу",
+          answers: [
+            "мокрий асфальт",
+            "неонові вивіски",
+            "кава з автомата",
+            "таксі біля зупинки",
+            "порожній трамвай",
+            "вуличний саксофон",
+            "дах із панорамою міста"
+          ]
+        },
+        {
+          topic: "пікнік у вихідний",
+          answers: [
+            "плед",
+            "вода",
+            "сендвічі",
+            "фрукти",
+            "портативна колонка",
+            "бадмінтон",
+            "проектор на батареї"
+          ]
+        },
+        {
+          topic: "переїзд в новий офіс",
+          answers: [
+            "коробки",
+            "маркери для підписів",
+            "скотч",
+            "подовжувачі",
+            "кава для команди",
+            "план розсадки",
+            "професійний кабель-менеджмент"
+          ]
+        },
+        {
+          topic: "вечірній стрім удома",
+          answers: [
+            "вебкамера",
+            "мікрофон",
+            "навушники",
+            "друге світло",
+            "сцена в OBS",
+            "чат-бот",
+            "зелений фон студійного рівня"
+          ]
+        },
+        {
+          topic: "ремонт квартири",
+          answers: [
+            "рулетка",
+            "шпатель",
+            "валики",
+            "захисна плівка",
+            "перфоратор",
+            "лазерний рівень",
+            "дизайн-проєкт від студії"
+          ]
+        },
+        {
+          topic: "похід у гори",
+          answers: [
+            "рюкзак",
+            "вода",
+            "дощовик",
+            "ліхтарик",
+            "трекінгові палиці",
+            "пальник",
+            "супутниковий маяк"
+          ]
+        },
+        {
+          topic: "ранок в аеропорту",
+          answers: [
+            "паспорт",
+            "посадковий талон",
+            "кава",
+            "черга на контроль",
+            "ручна поклажа",
+            "duty free",
+            "доступ у бізнес-зал"
+          ]
+        },
+        {
+          topic: "клуб настільних ігор",
+          answers: [
+            "кубики",
+            "карти",
+            "жетони",
+            "таймер ходу",
+            "лист персонажа",
+            "фарбовані мініатюри",
+            "кастомне поле ручної роботи"
+          ]
+        },
+        {
+          topic: "день із домашнім улюбленцем",
+          answers: [
+            "корм",
+            "миска з водою",
+            "іграшка",
+            "прогулянка",
+            "щітка для шерсті",
+            "тренувальні ласощі",
+            "розумна камера з автоподачею"
+          ]
+        },
+        {
+          topic: "робочий день фрилансера",
+          answers: [
+            "ноутбук",
+            "список задач",
+            "навушники",
+            "відеодзвінок із клієнтом",
+            "тайм-трекер",
+            "рахунок на оплату",
+            "коворкінг із переговорною"
+          ]
+        }
+      ];
+
+      const Q_TEMPLATES = [
+        "Що люди найчастіше згадують, коли говорять про {topic}?",
+        "Що зазвичай беруть або готують для теми «{topic}»?",
+        "Що найчастіше стає частиною сценарію «{topic}»?",
+        "Яка річ або дія найбільш типова для «{topic}»?",
+        "Що в «{topic}» трапляється найчастіше?",
+        "Що очікують побачити, коли чують «{topic}»?",
+        "Що люди додають до плану, якщо мова про «{topic}»?",
+        "Без чого «{topic}» найчастіше не обходиться?",
+        "Що першим спадає на думку щодо «{topic}»?",
+        "Що в контексті «{topic}» називають найбільш характерним?"
+      ];
+
+      function buildQuestionBank() {
+        const bank = [];
+        for (const topic of TOPICS) {
+          for (const tmpl of Q_TEMPLATES) {
+            bank.push({
+              q: tmpl.replace("{topic}", topic.topic),
+              answers: topic.answers.map((a, i) => ({ a, points: POINTS[i] }))
+            });
+          }
+        }
+        if (bank.length < 110) throw new Error("Question bank too small");
+        return bank;
+      }
+
+      const QUESTION_BANK = buildQuestionBank();
+
+      const dom = {
+        title: document.getElementById("title"),
+        authStatus: document.getElementById("authStatus"),
+        authEmail: document.getElementById("authEmail"),
+        authPassword: document.getElementById("authPassword"),
+        authRegisterBtn: document.getElementById("authRegisterBtn"),
+        authLoginBtn: document.getElementById("authLoginBtn"),
+        authLogoutBtn: document.getElementById("authLogoutBtn"),
+        soundToggle: document.getElementById("soundToggle"),
+        soundText: document.getElementById("soundText"),
+        saveBtn: document.getElementById("saveBtn"),
+        restoreBtn: document.getElementById("restoreBtn"),
+        clearSaveBtn: document.getElementById("clearSaveBtn"),
+        screen: document.getElementById("screen")
+      };
+
+      let audioCtx = null;
+      let fb = null;
+      const state = {
+        screen: "register",
+        players: [],
+        nextPlayerId: 1,
+        registerError: "",
+        settings: { soundOn: true },
+        game: null,
+        auth: {
+          ready: false,
+          user: null,
+          history: [],
+          error: ""
+        }
+      };
+
+      function normalizeName(s) {
+        return String(s || "").trim().replace(/\s+/g, " ");
+      }
+
+      function escapeHtml(s) {
+        return String(s)
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;")
+          .replaceAll('"', "&quot;")
+          .replaceAll("'", "&#039;");
+      }
+
+      function initAudio() {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return null;
+          audioCtx = new Ctx();
+        }
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        return audioCtx;
+      }
+
+      function beep(type) {
+        if (!state.settings.soundOn) return;
+        const ctx = initAudio();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "square";
+        osc.frequency.setValueAtTime(type === "score" ? 820 : 560, now);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(0.07, now + 0.01);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.13);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.14);
+      }
+
+      function randomQuestions(n) {
+        const arr = QUESTION_BANK.map((q) => ({
+          q: q.q,
+          answers: q.answers.map((a) => ({ a: a.a, points: a.points }))
+        }));
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr.slice(0, n);
+      }
+
+      function currentRound() {
+        return Math.floor(state.game.currentIndex / PER_ROUND) + 1;
+      }
+
+      function currentQNumInRound() {
+        return (state.game.currentIndex % PER_ROUND) + 1;
+      }
+
+      function multiplier() {
+        return currentRound();
+      }
+
+      function questionStateForPlayers() {
+        return {
+          marks: Object.fromEntries(state.players.map((p) => [p.id, Array(7).fill(false)]))
+        };
+      }
+
+      function startGame(resetScores) {
+        if (resetScores) {
+          state.players = state.players.map((p) => ({ ...p, score: 0 }));
+        }
+        const questions = randomQuestions(TOTAL_QUESTIONS);
+        state.game = {
+          currentIndex: 0,
+          questions,
+          qStates: questions.map(() => questionStateForPlayers()),
+          activePlayerId: state.players[0] ? state.players[0].id : null
+        };
+        state.screen = "game";
+      }
+
+      function addPlayer(rawName) {
+        const name = normalizeName(rawName);
+        if (!name) {
+          state.registerError = t.errEmpty;
+          return;
+        }
+        if (state.players.length >= 10) {
+          state.registerError = t.errMax;
+          return;
+        }
+        const key = name.toLocaleLowerCase();
+        if (state.players.some((p) => p.name.toLocaleLowerCase() === key)) {
+          state.registerError = t.errDup;
+          return;
+        }
+        state.players.push({ id: state.nextPlayerId++, name, score: 0 });
+        state.registerError = "";
+      }
+
+      function removePlayer(id) {
+        state.players = state.players.filter((p) => p.id !== id);
+        state.registerError = "";
+      }
+
+      function getCurrentQuestion() {
+        return state.game.questions[state.game.currentIndex];
+      }
+
+      function getCurrentQState() {
+        return state.game.qStates[state.game.currentIndex];
+      }
+
+      function toggleMark(playerId, answerIdx) {
+        const q = getCurrentQuestion();
+        const qs = getCurrentQState();
+        const marks = qs.marks[playerId];
+        state.game.activePlayerId = playerId;
+        const newValue = !marks[answerIdx];
+        marks[answerIdx] = newValue;
+
+        const player = state.players.find((p) => p.id === playerId);
+        if (!player) return;
+
+        const delta = q.answers[answerIdx].points * multiplier();
+        if (newValue) {
+          player.score += delta;
+          beep("score");
+        } else {
+          player.score -= delta;
+        }
+      }
+
+      function nextQuestion() {
+        if (state.game.currentIndex >= TOTAL_QUESTIONS - 1) {
+          state.screen = "final";
+          saveFinalResultToCloud();
+          return;
+        }
+        state.game.currentIndex += 1;
+        if (state.players.length && !state.players.some((p) => p.id === state.game.activePlayerId)) {
+          state.game.activePlayerId = state.players[0].id;
+        }
+      }
+
+      function sortedResults() {
+        return state.players
+          .map((p) => ({ ...p }))
+          .sort((a, b) => (b.score - a.score) || a.name.localeCompare(b.name, lang));
+      }
+
+      function saveProgress() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          version: 3,
+          state
+        }));
+        updateSaveButtons();
+      }
+
+      function restoreProgress() {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        try {
+          const payload = JSON.parse(raw);
+          if (!payload || payload.version !== 3 || !payload.state) return;
+          const s = payload.state;
+          if (!Array.isArray(s.players)) return;
+          state.screen = s.screen;
+          state.players = s.players.map((p) => ({ id: p.id, name: String(p.name), score: Number(p.score) || 0 }));
+          state.nextPlayerId = Number(s.nextPlayerId) || (Math.max(0, ...state.players.map((p) => p.id)) + 1);
+          state.registerError = "";
+          state.settings = { soundOn: !!(s.settings && s.settings.soundOn) };
+          state.game = s.game || null;
+          if (state.game && !state.game.activePlayerId && state.players[0]) {
+            state.game.activePlayerId = state.players[0].id;
+          }
+        } catch (_) {}
+      }
+
+      function clearSave() {
+        localStorage.removeItem(STORAGE_KEY);
+        updateSaveButtons();
+      }
+
+      function updateSaveButtons() {
+        const hasSave = !!localStorage.getItem(STORAGE_KEY);
+        dom.restoreBtn.disabled = !hasSave;
+        dom.clearSaveBtn.disabled = !hasSave;
+      }
+
+      function authLabel() {
+        let base = "Guest";
+        if (!state.auth.ready) base = "Auth: loading...";
+        else if (state.auth.user) base = "User: " + (state.auth.user.email || state.auth.user.uid);
+        if (state.auth.error) {
+          const shortErr = String(state.auth.error).slice(0, 80);
+          return base + " | " + shortErr;
+        }
+        return base;
+      }
+
+      function renderAuthTopbar() {
+        dom.authStatus.textContent = authLabel();
+        const loggedIn = !!state.auth.user;
+        dom.authRegisterBtn.disabled = loggedIn || !fb;
+        dom.authLoginBtn.disabled = loggedIn || !fb;
+        dom.authLogoutBtn.disabled = !loggedIn || !fb;
+      }
+
+      async function loadCloudHistory() {
+        if (!fb || !state.auth.user) {
+          state.auth.history = [];
+          return;
+        }
+        try {
+          state.auth.history = await fb.loadHistory(state.auth.user.uid);
+        } catch (e) {
+          state.auth.error = e && e.message ? e.message : "History load failed";
+        }
+      }
+
+      async function saveFinalResultToCloud() {
+        if (!fb || !state.auth.user || !state.players.length) return;
+        if (state.game && state.game.cloudSaved) return;
+        try {
+          const results = sortedResults();
+          await fb.saveResult(state.auth.user.uid, {
+            mode: "100k1",
+            totalPlayers: state.players.length,
+            results: results.map((r, idx) => ({ place: idx + 1, name: r.name, score: r.score })),
+            winner: results[0] ? { name: results[0].name, score: results[0].score } : null
+          });
+          if (state.game) state.game.cloudSaved = true;
+          await loadCloudHistory();
+        } catch (e) {
+          state.auth.error = e && e.message ? e.message : "Cloud save failed";
+        }
+      }
+
+      async function initFirebase() {
+        for (let i = 0; i < 40; i++) {
+          if (window.firebaseBridge) break;
+          await new Promise((r) => setTimeout(r, 100));
+        }
+        if (!window.firebaseBridge) {
+          state.auth.ready = true;
+          state.auth.error = "Firebase unavailable";
+          render();
+          return;
+        }
+        fb = window.firebaseBridge;
+        fb.onAuth(async (user) => {
+          state.auth.user = user || null;
+          state.auth.ready = true;
+          state.auth.error = "";
+          await loadCloudHistory();
+          render();
+        });
+      }
+
+      function tr(template, vars) {
+        let out = template;
+        for (const [k, v] of Object.entries(vars || {})) {
+          out = out.replaceAll("{" + k + "}", String(v));
+        }
+        return out;
+      }
+
+      function renderRegister() {
+        const listHtml = state.players.length
+          ? state.players.map((p) => `
+            <div class="player-row">
+              <div>${escapeHtml(p.name)}</div>
+              <button data-action="remove" data-id="${p.id}" class="btn-danger">${t.remove}</button>
+            </div>
+          `).join("")
+          : `<div class="muted">${t.emptyList}</div>`;
+
+        dom.screen.innerHTML = `
+          <section class="register">
+            <h2>${t.registerTitle}</h2>
+            <p class="muted">${t.registerHint}</p>
+            <div class="field-row">
+              <input id="nameInput" type="text" maxlength="32" placeholder="${t.player}" />
+              <button id="addBtn">${t.add}</button>
+            </div>
+            <div class="error">${escapeHtml(state.registerError)}</div>
+            <div class="players-list">${listHtml}</div>
+            <button id="startBtn" ${state.players.length ? "" : "disabled"}>${t.start}</button>
+          </section>
+        `;
+
+        const input = document.getElementById("nameInput");
+        const addBtn = document.getElementById("addBtn");
+        const startBtn = document.getElementById("startBtn");
+
+        addBtn.addEventListener("click", () => {
+          addPlayer(input.value);
+          input.value = "";
+          render();
+          const n = document.getElementById("nameInput");
+          if (n) n.focus();
+        });
+        input.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") addBtn.click();
+        });
+
+        dom.screen.querySelectorAll("[data-action='remove']").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            removePlayer(Number(btn.dataset.id));
+            render();
+          });
+        });
+
+        startBtn.addEventListener("click", () => {
+          if (!state.players.length) return;
+          startGame(true);
+          render();
+        });
+      }
+
+      function renderGame() {
+        if (!state.game) {
+          state.screen = "register";
+          render();
+          return;
+        }
+        const q = getCurrentQuestion();
+        const qs = getCurrentQState();
+        const r = currentRound();
+        const qr = currentQNumInRound();
+        const m = multiplier();
+        const activePlayerId = state.game.activePlayerId;
+        const activeMarks = (activePlayerId && qs.marks[activePlayerId]) ? qs.marks[activePlayerId] : Array(7).fill(false);
+
+        const answersHtml = q.answers.map((ans, i) => `
+          <div class="answer ${activeMarks[i] ? "is-marked" : ""}">
+            <div class="anum">${i + 1}</div>
+            <div>${escapeHtml(ans.a)}</div>
+            <div class="apoints">${ans.points}</div>
+          </div>
+        `).join("");
+
+        const marksHead = POINTS.map((_, i) => `<div style="text-align:center">${i + 1}</div>`).join("");
+        const playersHtml = state.players.map((p) => {
+          const marks = qs.marks[p.id];
+          const markButtons = marks.map((active, idx) => `
+            <button
+              class="mark-btn ${active ? "active" : ""}"
+              data-action="mark"
+              data-player="${p.id}"
+              data-idx="${idx}"
+            >${idx + 1}</button>
+          `).join("");
+          return `
+            <div class="marks-row ${p.id === activePlayerId ? "active" : ""}">
+              <div>${escapeHtml(p.name)}</div>
+              ${markButtons}
+              <div class="score">${p.score}</div>
+            </div>
+          `;
+        }).join("");
+
+        dom.screen.innerHTML = `
+          <div class="game-grid">
+            <section class="panel">
+              <div class="progress">
+                <div>${tr(t.progress, { r, q: qr })}</div>
+                <div>${tr(t.mult, { m })}</div>
+              </div>
+              <h2 class="question">${escapeHtml(q.q)}</h2>
+              <div class="answers">${answersHtml}</div>
+            </section>
+
+            <aside class="panel players">
+              <div class="marks-head">
+                <div>${t.player}</div>
+                ${marksHead}
+                <div>${t.score}</div>
+              </div>
+              ${playersHtml}
+            </aside>
+          </div>
+
+          <div class="footer">
+            <button id="nextBtn" class="next-btn">${t.next}</button>
+          </div>
+        `;
+
+        dom.screen.querySelectorAll("[data-action='mark']").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            toggleMark(Number(btn.dataset.player), Number(btn.dataset.idx));
+            render();
+          });
+        });
+
+        document.getElementById("nextBtn").addEventListener("click", () => {
+          nextQuestion();
+          render();
+        });
+      }
+
+      function renderFinal() {
+        const rows = sortedResults().map((p, i) => `
+          <tr class="${i === 0 ? "winner" : ""}">
+            <td>${i + 1}</td>
+            <td>${escapeHtml(p.name)}</td>
+            <td>${p.score}</td>
+          </tr>
+        `).join("");
+
+        dom.screen.innerHTML = `
+          <h2>${t.final}</h2>
+          <table class="results">
+            <thead>
+              <tr>
+                <th>${t.place}</th>
+                <th>${t.player}</th>
+                <th>${t.score}</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+          <div class="footer">
+            <button id="againBtn">${t.playAgain}</button>
+            <button id="sameBtn">${t.samePlayers}</button>
+            <button id="syncCloudBtn" ${state.auth.user ? "" : "disabled"}>Sync to Cloud</button>
+            <button id="refreshHistoryBtn" ${state.auth.user ? "" : "disabled"}>Load History</button>
+          </div>
+          <div class="panel" style="margin-top:12px;">
+            <div class="muted">Cloud History</div>
+            <div id="historyBox" style="margin-top:8px;">
+              ${
+                state.auth.user
+                  ? (state.auth.history.length
+                      ? state.auth.history.map((h) => {
+                          const winner = h.winner && h.winner.name ? (h.winner.name + " (" + h.winner.score + ")") : "-";
+                          return `<div style="padding:6px 0;border-bottom:1px dashed #1a3022;">Winner: ${escapeHtml(winner)}</div>`;
+                        }).join("")
+                      : `<div class="muted">No games yet.</div>`)
+                  : `<div class="muted">Login required.</div>`
+              }
+            </div>
+          </div>
+        `;
+
+        document.getElementById("againBtn").addEventListener("click", () => {
+          state.players = [];
+          state.nextPlayerId = 1;
+          state.registerError = "";
+          state.game = null;
+          state.screen = "register";
+          render();
+        });
+
+        document.getElementById("sameBtn").addEventListener("click", () => {
+          if (!state.players.length) {
+            state.screen = "register";
+            render();
+            return;
+          }
+          startGame(true);
+          render();
+        });
+
+        const syncBtn = document.getElementById("syncCloudBtn");
+        if (syncBtn) {
+          syncBtn.addEventListener("click", async () => {
+            await saveFinalResultToCloud();
+            render();
+          });
+        }
+        const refreshBtn = document.getElementById("refreshHistoryBtn");
+        if (refreshBtn) {
+          refreshBtn.addEventListener("click", async () => {
+            await loadCloudHistory();
+            render();
+          });
+        }
+      }
+
+      function renderTopbar() {
+        dom.title.textContent = "";
+        dom.saveBtn.textContent = t.save;
+        dom.restoreBtn.textContent = t.restore;
+        dom.clearSaveBtn.textContent = t.clearSave;
+        dom.soundToggle.checked = state.settings.soundOn;
+        dom.soundText.textContent = state.settings.soundOn ? t.soundOn : t.soundOff;
+        renderAuthTopbar();
+        updateSaveButtons();
+      }
+
+      function render() {
+        renderTopbar();
+        if (state.screen === "register") renderRegister();
+        else if (state.screen === "game") renderGame();
+        else renderFinal();
+      }
+
+      dom.soundToggle.addEventListener("change", (e) => {
+        state.settings.soundOn = e.target.checked;
+        if (state.settings.soundOn) initAudio();
+        render();
+      });
+      dom.authRegisterBtn.addEventListener("click", async () => {
+        if (!fb) return;
+        const email = String(dom.authEmail.value || "").trim();
+        const password = String(dom.authPassword.value || "");
+        if (!email || !password) {
+          state.auth.error = "Email and password required";
+          renderAuthTopbar();
+          return;
+        }
+        try {
+          await fb.register(email, password);
+          state.auth.error = "";
+        } catch (e) {
+          state.auth.error = e && e.message ? e.message : "Register failed";
+          renderAuthTopbar();
+        }
+      });
+      dom.authLoginBtn.addEventListener("click", async () => {
+        if (!fb) return;
+        const email = String(dom.authEmail.value || "").trim();
+        const password = String(dom.authPassword.value || "");
+        if (!email || !password) {
+          state.auth.error = "Email and password required";
+          renderAuthTopbar();
+          return;
+        }
+        try {
+          await fb.login(email, password);
+          state.auth.error = "";
+        } catch (e) {
+          state.auth.error = e && e.message ? e.message : "Login failed";
+          renderAuthTopbar();
+        }
+      });
+      dom.authLogoutBtn.addEventListener("click", async () => {
+        if (!fb) return;
+        try {
+          await fb.logout();
+          state.auth.history = [];
+          state.auth.error = "";
+        } catch (e) {
+          state.auth.error = e && e.message ? e.message : "Logout failed";
+          renderAuthTopbar();
+        }
+      });
+      dom.saveBtn.addEventListener("click", () => {
+        saveProgress();
+        render();
+      });
+      dom.restoreBtn.addEventListener("click", () => {
+        restoreProgress();
+        render();
+      });
+      dom.clearSaveBtn.addEventListener("click", () => {
+        clearSave();
+        render();
+      });
+      initFirebase();
+      render();
+    })();
+  </script>
+</body>
+</html>
